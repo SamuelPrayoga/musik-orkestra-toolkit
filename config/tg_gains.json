@@ -1,0 +1,21 @@
+{
+ "strings": 0.0,
+ "flute": -3.4,
+ "oboe": -7.2,
+ "clarinet": -9.8,
+ "bassoon": -15.4,
+ "horn": -7.4,
+ "trumpet": -10.2,
+ "trombone": -10.0,
+ "organ": -27.6,
+ "piano": -2.6,
+ "harp": -19.1,
+ "celesta": 7.9,
+ "pizz": 9.7,
+ "glock": 8.7,
+ "tutti": -4.3,
+ "timp": -0.5,
+ "bells": 0.5,
+ "trem": 9.4,
+ "bass": 1.0
+}

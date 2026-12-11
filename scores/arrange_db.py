@@ -1,0 +1,292 @@
+# BL 52 "Debata Baen Donganmi" -- A flat major, 3/4, quarter = 78, 3 stanzas, reflective (end of year).
+# Same orchestra and setting as "Naung Moru do Muse Sataon": soft timpani roll into the intro, stanzas full,
+# ornaments in rests / long notes, timpani + cymbal peaks at chosen points (green/red marks from Samuel).
+import numpy as np, soundfile as sf, json, sys, os
+sys.path.insert(0,'/root/work/orch')
+from scipy.ndimage import uniform_filter1d
+from orchlib import *
+from score_db import build
+NV=3; PFX='db_'; BPM=78; q=60/BPM; LEAD=0.1
+V,REG,SEC,TOT=build(NV); RG={n:(a,b) for n,a,b in REG}
+def G(s): return LEAD+s
+FIN=G(TOT-3); END_B=FIN+3.0
+grid=np.arange(0,END_B+10.01,0.01); fac=np.ones_like(grid)
+def stretch(b0,b1,amt): global fac; fac+=amt*((grid>=G(b0))&(grid<G(b1)))
+stretch(RG['intro'][1]-1,RG['intro'][1],0.12)
+for n in range(1,NV): stretch(RG[f'v{n}'][1]-1,RG[f'v{n}'][1],0.12)
+fac+=0.35*np.clip((grid-G(TOT-6))/4,0,1)*(grid<FIN); fac=np.where(grid>=FIN,5/3,fac)   # final chord = 5 beats
+cum=np.concatenate([[0],np.cumsum(fac[:-1]*0.01)]); T0=0.5
+def T(B): return T0+np.interp(B,grid,cum)*q
+def sect(s):
+    if s<SEC[0][0]: return SEC[0]
+    for a,b,k,r in SEC:
+        if a-1e-6<=s<b-1e-6: return a,b,k,r
+    return SEC[-1]
+def stz(r): return 0 if r=='intro' else int(r[1:]) if r[0]=='v' else 10+int(r[1:])
+def region_of(s): return sect(min(s,TOT-0.01))[3]
+def line_of(s):
+    r=region_of(s)
+    a=RG[r][0]; L=int((s-a+1e-6)//12)+1
+    return min(6,L+4) if r=='intro' else 6 if r[0]=='i' else min(6,L)
+def bib(x): return x%4
+P_,MP,MF,F_,FF=.40,.48,.56,.66,.76
+DYN={0:[P_]*4+[P_,MP],1:[MP,MP,MF,MF,MF,MP],2:[MF,MF,F_,MF,F_,MF],3:[MF,F_,F_,F_,FF,F_],12:[MP]*6,13:[MF]*6}
+HAIR={0:[0]*4+[+1,0],1:[0,+1,0,0,+1,-1],2:[0,+1,0,+1,0,-1],3:[+1,0,0,+1,0,0],12:[0]*6,13:[0]*5+[+1]}
+def dyn_at(s):
+    r=region_of(s); st=stz(r); L=line_of(s); v=DYN[st][L-1]; h=HAIR[st][L-1]
+    a=RG[r][0]+((L-5) if r=='intro' else 0 if r[0]=='i' else (L-1))*12; x=np.clip((s-a)/12,0,1)
+    if h<0: v=v-0.08*x
+    if h>0 and L<6: v=v+(DYN[st][L]-v)*x
+    return v
+gx=np.arange(0,END_B+10,0.25); gd=uniform_filter1d(np.array([dyn_at(min(max(b-LEAD,2.0),TOT-0.01)) for b in gx]),size=7,mode='nearest')
+def D(B): return float(np.interp(B,gx,gd))
+tracks={}; SCORE={}
+STRG={'vn1','vn2','va','vc','cb'}
+def addn(name,gs,ge,m,vel,score=True):
+    if name in STRG: vel=vel*0.78                      # reflective: gentler bowing (softer sample layers)
+    tracks.setdefault(name,[]).append((T(gs),T(ge)+0.02,int(m),int(np.clip(vel,10,120))))
+    if score: SCORE.setdefault(name,[]).append((gs-LEAD,ge-LEAD,int(m)))
+def where(s): a,b,k,r=sect(s); return stz(r),k
+def notes(v):
+    for s,d,m in V[v]:
+        ge=G(s+d) if s+d<TOT-1e-6 else END_B
+        yield s,G(s),ge,m
+def voices_at(x): return {v:m for v in ('S','A','T','B') for s,d,m in V[v] if s<=x+1e-6<s+d}
+def P(name,v,tr=0,a=1.0,when=lambda st,L: True,lo=None,hi=None):
+    for s0,gs,ge,m in notes(v):
+        st=stz(region_of(s0)); L=line_of(s0); mm=m+tr
+        if lo is not None and mm<lo: mm+=12
+        if hi is not None and mm>hi: mm-=12
+        if when(st,L): addn(name,gs,ge,mm,(30+80*D(gs))*a)
+# ---------------- melody plan: all three stanzas full orchestra ----------------
+LEADS={0:{5:'cl1',6:'vn1'},1:{1:'vn1',2:'vn1',3:'hn1',4:'hn1',5:'vn1',6:'vn1'},2:{1:'hn1',2:'hn1',3:'vn1',4:'vn1',5:'tp1',6:'vn1'},
+       3:{1:'vn1',2:'vn1',3:'tp1',4:'tp1',5:'vn1',6:'vn1'},12:{6:'ob1'},13:{6:'cl1'}}
+def lead(st,L): return LEADS[st].get(L)
+FULL=lambda st: st in(1,2,3)
+HI8=lambda st,L: st==3 and L>=5
+TUT=lambda st,L: FULL(st) and L>=3
+CHO=lambda st,L: FULL(st) or st in(0,12,13)
+HPAD=lambda st,L: FULL(st) or (st==0 and L==6) or st==13
+ACC=0.9
+P('vn1','S',a=0.88,when=lambda st,L: lead(st,L)=='vn1' and not HI8(st,L))
+P('vn1','S',12,a=0.5,when=lambda st,L: HI8(st,L)); P('vn1','S',a=0.6,when=lambda st,L: HI8(st,L))
+P('vn1','S',a=0.42,when=lambda st,L: lead(st,L)!='vn1' and not HI8(st,L))
+P('vn2','S',a=0.66,when=lambda st,L: HI8(st,L)); P('vn2','A',a=0.6*ACC,when=lambda st,L: not HI8(st,L))
+P('va','A',a=0.56*ACC,when=lambda st,L: HI8(st,L)); P('va','T',a=0.62*ACC,when=lambda st,L: not HI8(st,L))
+P('vc','T',a=0.66,when=lambda st,L: st==3 and L>=5)
+P('vc','B',a=0.68,when=lambda st,L: not (st==3 and L>=5))
+P('cb','B',-12,a=0.64,lo=28)
+for nm in ('ob1','fl1','cl1'): P(nm,'S',a=0.92,when=lambda st,L,nm=nm: lead(st,L)==nm)
+P('fl1','S',12,a=0.36,when=lambda st,L: lead(st,L)!='fl1' and FULL(st) and L>=5,hi=96)
+P('picc','S',24,a=0.2,when=lambda st,L: FULL(st) and L==6,hi=103)
+P('fl2','A',12,a=0.26,when=lambda st,L: FULL(st) and L>=5,hi=93)
+P('ob2','A',a=0.46*ACC,when=lambda st,L: CHO(st,L) and lead(st,L)!='ob1')
+P('cl1','A',a=0.44*ACC,when=lambda st,L: CHO(st,L) and lead(st,L)!='cl1')
+P('cl2','T',a=0.44*ACC,when=lambda st,L: CHO(st,L))
+P('bn1','T',a=0.48*ACC,when=lambda st,L: CHO(st,L))
+P('bn2','B',a=0.48*ACC,when=lambda st,L: CHO(st,L))
+P('cbn','B',-12,a=0.4,when=lambda st,L: TUT(st,L),lo=28)
+P('hn1','S',a=0.88,when=lambda st,L: lead(st,L)=='hn1')
+P('hn1','A',a=0.46*ACC,when=lambda st,L: lead(st,L)!='hn1' and HPAD(st,L))
+P('hn2','A',a=0.46*ACC,when=lambda st,L: HPAD(st,L))
+P('hn3','T',a=0.46*ACC,when=lambda st,L: HPAD(st,L))
+P('hn4','B',a=0.44*ACC,when=lambda st,L: HPAD(st,L))
+P('tp1','S',a=0.68,when=lambda st,L: lead(st,L)=='tp1')
+P('tp1','S',a=0.42,when=lambda st,L: lead(st,L)!='tp1' and FULL(st) and L==6)
+P('tp2','A',a=0.34,when=lambda st,L: FULL(st) and L>=5)
+P('tb1','T',a=0.44,when=lambda st,L: TUT(st,L))
+P('tb2','B',a=0.42,when=lambda st,L: TUT(st,L))
+P('tu','B',-12,a=0.42,when=lambda st,L: TUT(st,L) and L>=5,lo=28)
+# ---------------- ornaments in the empty spaces (F-major scale, chord tones) ----------------
+SCALE={8,10,0,1,3,5,7}
+def sc_below(m,n):
+    out=[]; x=m-1
+    while len(out)<n:
+        if x%12 in SCALE: out.append(x)
+        x-=1
+    return out[::-1]
+def scale_dn(top,n):
+    out=[]; x=top
+    while len(out)<n:
+        if x%12 in SCALE: out.append(x)
+        x-=1
+    return out
+ORN={0:'cl1',1:'fl1',2:'cl1',3:'fl1',12:'fl1',13:'fl1'}
+HELD2={6,24,27,54,66}
+def r_off(x): r=region_of(x); return round(x-RG[r][0],3) if r[0]=='v' else -1
+SN=V['S']
+for i in range(len(SN)-1):
+    s0,d0,m0=SN[i]; s1,d1,m1=SN[i+1]; st=stz(region_of(s0)); dv=D(G(s0))
+    nm=ORN[st]
+    if lead(st,line_of(s0))==nm or lead(st,line_of(s1))==nm: nm='fl2' if nm!='fl2' else 'cl2'
+    gap=s1-(s0+d0)
+    if gap>=1-1e-6:                                     # melody rest: two 8ths climbing into the next melody note
+        x=s0+d0
+        for j,mm in enumerate(sc_below(m1,2)): addn(nm,G(x+0.5*j),G(x+0.5*j)+0.47,mm,26+46*dv)
+    elif d0>=3-1e-6 or (d0>=2-1e-6 and r_off(s0) in HELD2):   # long note: a quiet answering line in 8ths
+        c=voices_at(s0+1); tops=[m for m in range(m0+1,m0+13) if m%12 in {c[v]%12 for v in c}]
+        if not tops: continue
+        for j,mm in enumerate(scale_dn(tops[-1],4 if d0>=3-1e-6 else 2)): addn(nm,G(s0+1+0.5*j),G(s0+1+0.5*j)+0.47,mm,(26+46*dv)*(1 if j==0 else 0.9))
+# pizzicato pulse in stanza 2 lines 1-2 (gentle movement)
+a2=RG['v2'][0]
+for xi in range(int(a2),int(a2)+12):
+    x=float(xi); c=voices_at(x); dv=D(G(x))
+    for v in ('A','T'):
+        if v in c: addn('pz',G(x),G(x)+0.5,c[v],30+36*dv)
+# harp: rolled chord at every line start in stanzas 1, 3 and the intro, and the last stanza's last line
+for r,a0,b0 in REG:
+    st=stz(r)
+    for x in np.arange(a0,b0-1,12.0):
+        L=line_of(x)
+        if not (st in(0,1,2,3)): continue
+        c=voices_at(x) or voices_at(x+1); ch=sorted({c[v] for v in c}); dv=D(G(x))
+        for j,m in enumerate(ch): addn('hp',G(x)+j*0.12,G(x)+3.5,m,32+38*dv)
+# celesta: broken-chord quarters (stanzas 1 and 3, lines 1-4; stanza 6 lines 1-2) and the tune an octave up in stanza 2 lines 3-4
+for xi in range(int(RG['v1'][0]),int(TOT)):
+    x=float(xi); c=voices_at(x); st=stz(region_of(x)); L=line_of(x)
+    if len(c)<3: continue
+    if st in(1,2,3) and L<=2:
+        up=sorted({c[v]+12 for v in ('A','T','S') if v in c and c[v]+12<=91}); addn('cel',G(x),G(x)+0.9,up[xi%len(up)],24+32*D(G(x)))
+for s0,d0,m0 in V['S']:
+    st=stz(region_of(s0)); L=line_of(s0)
+    if st==2 and L==3: addn('cel',G(s0),G(s0)+min(d0,1.5),m0+12,28+30*D(G(s0)))
+    if (st in(1,2,3) and L>=3) and abs(s0%3)<1e-6 and s0<TOT-3: addn('glk',G(s0),G(s0)+1.0,m0+12,30+28*D(G(s0)))
+# bells: the first downbeat of every stanza (soft), the climaxes and the final chord
+BELLX=[]
+for r,a0,b0 in REG:
+    st=stz(r)
+    if r[0]=='v': BELLX.append((a0+1,0.7))
+    if r[0]=='v': BELLX.append((a0+31,1.0)); BELLX.append((a0+63,1.0))
+for x,g in BELLX:
+    c=voices_at(x); addn('bel',G(x)-0.057/q,G(x)+3,c['S'],(50*D(G(x))+18)*g)
+for m_ in (56,68): addn('bel',FIN-0.057/q,END_B,m_,70)
+# piano: gentle pop 8ths in stanza 4 lines 5-6 and stanza 5 lines 5-6
+for i8 in range(int(TOT*2)):
+    x=i8*0.5
+    if x<RG['v1'][0] or x>=TOT-3: continue
+    st=stz(region_of(x)); L=line_of(x)
+    if not (FULL(st) and L>=5): continue
+    c=voices_at(x); dv=D(G(x))
+    if len(c)<4: continue
+    if abs(x-round(x))<1e-6:
+        for m in sorted({c['S'],c['A'],c['T']}): addn('pno',G(x),G(x)+0.9,m,28+36*dv)
+        if (x%3)<1e-6: addn('pno',G(x),G(x)+1.9,c['B']-12 if c['B']-12>=28 else c['B'],32+36*dv)
+    else: addn('pno',G(x),G(x)+0.45,c['A'],20+26*dv)
+# ---------------- timpani: soft roll before the intro, then a few single strokes (no cymbals) ----------------
+def tpitch(m):
+    m=m%12+36
+    while m<41: m+=12
+    return m
+TIMP=[]; PERC=[]; ROLLS=[]; SWELL=[]
+ROLLS.append((0.5,6.0,51,0.02,0.32))                                    # soft roll (E flat) rising ...
+TIMP.append((G(6.0),51,0.40)); SWELL.append((G(6.0),0.24)); PERC.append((G(6.0),'cym',0.18))   # ... to a peak on the intro's first downbeat
+RED=[31,63]              # cymbal + timpani: high E flat of bar 11 (beat 2) and Samuel's red mark, the "6" of bar 22
+ROLLMARK=[(58,63)]       # Samuel's green mark: timpani roll from bar 20 to the peak on bar 22
+GREEN=[9,36,45]          # single timpani strokes: cadence of bar 4, the C7 of bar 13, the half close of bar 16
+SG={1:0.9,2:1.0,3:1.1}
+for r,a0,b0 in REG:
+    if r[0]!='v': continue
+    st=stz(r); g=SG[st]
+    for o in GREEN: xx=a0+o; TIMP.append((G(xx),tpitch(voices_at(xx)['B']),0.32*g))
+    for o in RED:
+        xx=a0+o; TIMP.append((G(xx),tpitch(voices_at(xx)['B']),0.44*g)); PERC.append((G(xx),'cym',0.26*g))
+    for o0,o1 in ROLLMARK:
+        ROLLS.append((a0+o0,a0+o1,tpitch(voices_at(a0+o0-1)['B']),0.04,0.30*g)); SWELL.append((G(a0+o1),0.28*g))
+ROLLS.append((TOT-6,TOT-3,44,0.04,0.30)); SWELL.append((FIN,0.32)); PERC+=[(FIN,'cym',0.26)]
+TIMP+=[(FIN,44,0.44)]
+# low strings swell under the roll (pp, C pedal)
+addn('cb',G(2.5),G(6.0),39,30); addn('vc',G(3.5),G(6.0),51,26)
+bn=[]
+for s,d,m in V['B']:
+    mb=m-12
+    while mb>40: mb-=12
+    gs=G(s); ge=G(s+d) if s+d<TOT-1e-6 else END_B
+    if bn and bn[-1][2]==mb and abs(bn[-1][1]-T(gs))<1e-3: bn[-1]=(bn[-1][0],T(ge),mb,bn[-1][3])
+    else: bn.append((T(gs),T(ge),mb,0.25+0.75*D(gs)))
+_vt={}
+for r,a0,b0 in REG:
+    if r[0]=='v': _vt[r[1:]]=[round(float(T(G(a0+12*i))),2) for i in range(6)]
+json.dump({'v':_vt},open(PFX+'times.json','w'))
+_sn={}
+for r,a0,b0 in REG:
+    if r[0]=='v': _sn[r[1:]]=[(s_-a0,round(float(T(G(s_))),3)) for s_,d_,m_ in V['S'] if a0-1e-6<=s_<b0-1e-6]
+json.dump(_sn,open(PFX+'snotes.json','w'))
+print({k:len(v) for k,v in SCORE.items()})
+if os.environ.get('SCORE_ONLY'): sys.exit(0)
+# ---- render
+end_last=T(END_B)+2.2; n_tot=int((end_last+4)*SR)
+marks=[(n,T(G(a))) for n,a,b in REG]
+json.dump({'marks':marks,'end':end_last,'fin':[T(FIN),T(END_B)]},open(PFX+'meta.json','w')); print('length',round(end_last,1),flush=True)
+import piano_sal, vengine
+ST={}
+ST['bass']=sub_bass_round(sorted(bn),n_tot,bright=True)
+import gc, functools
+def _clr():
+    for mod in (vengine,piano_sal):
+        for v in list(vars(mod).values()):
+            if hasattr(v,'cache_clear'): v.cache_clear()
+    gc.collect()
+def vrend(nm,smp,pan,g=1.0,**kw):
+    _clr(); return _vr(nm,smp,pan,g,**kw)
+def _vr(nm,smp,pan,g=1.0,**kw): return vengine.render(smp,[(a,b,p,v/127,(v/127)**1.3) for a,b,p,v in tracks.get(nm,[])],n_tot,pan=pan,**kw)*g
+so=np.zeros((n_tot,2),np.float32); vv=np.zeros((n_tot,2),np.float32)
+for nm,s1,s2,pan in (('vn1','svn1','vln',-0.45),('vn2','svn2','vln',0.4),('va','sva','vla',0.2),('vc','svc','vc',0.1)):
+    so+=vrend(nm,s1,-pan*0.8,release=1.1,even=0.7,legato=True); vv+=vrend(nm,s2,pan,release=0.8,even=0.7,legato=True)
+cbx=vrend('cb','cb',0.2,release=0.5,even=0.7,legato=True)
+st_=so/rms(so)*0.9+vv/rms(vv)*0.32+cbx/(rms(cbx)+1e-9)*0.25
+st_=bp(st_,lo=30,hi=16000); st_=biquad(st_,'peak',300,-2.0,0.8); st_=biquad(st_,'peak',3200,-2.5,0.8); st_=biquad(st_,'peak',1800,-1.0,1.0); ST['strings']=biquad(st_,'high',8000,1.0); ST['strings']*=0.04/rms(ST['strings'])
+ww=lambda nm,smp,pan,g=1.0: vrend(nm,smp,pan,g,release=0.3,even=True,legato=True)
+ST['woodwind']=ww('picc','fl',-0.2,0.7)+ww('fl1','fl',-0.15)+ww('fl2','fl',-0.1,0.8)+ww('ob1','ob',-0.05)+ww('ob2','ob',0.0,0.8)+ww('cl1','cl',0.1)+ww('cl2','cl',0.15,0.8)+ww('bn1','bsn',0.15)+ww('bn2','bsn',0.2,0.9)+ww('cbn','bsn',0.2,0.6)
+ST['horn']=sum(vrend(n,'hn',p,release=0.35,even=True,legato=True) for n,p in (('hn1',-0.35),('hn2',-0.3),('hn3',-0.25),('hn4',-0.2)))
+ST['trumpet']=vrend('tp1','tp',0.12,release=0.35,even=True,legato=True)+vrend('tp2','tp',0.16,0.8,release=0.35,even=True,legato=True)
+ST['trombone']=vrend('tb1','tb',0.25,release=0.3,even=True,legato=True)+vrend('tb2','tb',0.3,release=0.3,even=True,legato=True)+vrend('tu','tu',0.3,release=0.3,even=True,legato=True)
+ST['harp']=vrend('hp','harp',-0.2,release=1.5)
+ST['pizz']=vrend('pz','pizz',0.15,release=0.4)
+ST['piano']=piano_sal.render(tracks.get('pno',[]),n_tot); ST['piano']=biquad(biquad(ST['piano'],'peak',220,-2.5,0.8),'high',7000,2.5)
+print('orchestra',flush=True)
+for nm,prog,key in (('glk',9,'glock'),('bel',14,'bells'),('cel',8,'celesta')):
+    o=render_stem(PFX+nm+'.wav',[dict(prog=prog,pan=0.15,notes=tracks.get(nm,[]))],n_tot); os.remove(PFX+nm+'.wav'); ST[key]=o if o is not None else np.zeros((n_tot,2),np.float32)
+pb=np.zeros((n_tot,2),np.float32)
+for i,(b,m,g) in enumerate(TIMP): add(pb,timp_sample(m,'v4' if g>=0.45 else 'v3',1+i%2),T(b)-0.004,g*(0.6+0.5*D(b)))
+def timp_roll(m,dur):
+    d=min(TBASE,key=lambda k: abs(TBASE[k]-m)); x,sr=sf.read(f'vsco/Percussion/Timpani/Rolls/Timpani{d}_Roll_v3_rr1_Sum.wav',always_2d=True,dtype='float32')
+    x=x[int(1.5*sr):int((1.5+dur+1.0)*sr)]; ratio=2**((TBASE[d]-m)/12)*SR/sr
+    x=resample(x,int(len(x)*ratio),axis=0).astype(np.float32); return x/(np.abs(x).max()+1e-9)
+for b0,b1,m,g0,g1 in ROLLS:
+    t0,t1=T(G(b0)),T(G(b1)); x=timp_roll(m,t1-t0); n=int((t1-t0)*SR); x=x[:n+int(0.6*SR)].copy()
+    env=np.concatenate([g0+(g1-g0)*np.linspace(0,1,n)**1.6,g1*np.linspace(1,0,len(x)-n)**2])[:len(x)]
+    k=int(0.15*SR); env[:k]*=np.linspace(0,1,k); add(pb,x*env[:,None],t0)
+ST['timp']=bp(pb,lo=35)
+def ld(f):
+    x,sr=sf.read('vsco/Percussion/'+f,always_2d=True,dtype='float32')
+    if sr!=SR: x=resample(x,int(len(x)*SR/sr),axis=0).astype(np.float32)
+    return np.repeat(x,2,1) if x.shape[1]==1 else x
+BD=ld('BDrumNewhit_v3_rr1_Sum.wav'); CY=bp(ld('cymbal-crash1_mf_rr1.wav'),hi=9000)
+pp=np.zeros((n_tot,2),np.float32)
+for b,kind,g in PERC: x=BD if kind=='bd' else CY; add(pp,x*(g/(np.abs(x).max()+1e-9)),T(b)-0.004)
+SW=bp(ld('susCymb1-cresc-Short_v1.wav'),hi=10000); SW=SW[:int(4.5*SR)].copy(); SW[int(3.0*SR):]*=np.linspace(1,0,len(SW)-int(3.0*SR))[:,None]**2; SW/=np.abs(SW).max()
+for b,g in SWELL: add(pp,SW*g,T(b)-1.5)
+ST['perc']=pp
+for k,x in ST.items(): sf.write(PFX+k+'.wav',x.astype(np.float32),SR,subtype='FLOAT')
+# ---- mix: loudness relative to the piano, church reverb, sub bass -0.5 dB vs the rest (RMS), gentle master
+TGT={'strings':0,'horn':-4.0,'woodwind':-4.0,'trumpet':-6.0,'trombone':-7.0,'glock':-13.0,'bells':-9.0,'timp':-3.0,'celesta':-10.0,'harp':-9.0,'piano':-8.0,'perc':-8.0,'pizz':-9.0}
+WETS={'harp':0.5,'perc':0.5,'pizz':0.5,'celesta':0.55,'choir':0.6,'glock':0.5,'bells':0.55,'timp':0.45,'strings':0.72,'organ':0.5,'gorg':0.5,'pedal':0.4,'piano':0.3,'horn':0.5,'woodwind':0.45,'trumpet':0.5,'trombone':0.5,'bass':0.08}
+CATH={'organ','gorg','pedal'}                       # cathedral acoustic for the organ (long, St. Peter's-like tail)
+_rng=np.random.default_rng(3); _n=int(5.0*SR); _t=np.arange(_n)/SR
+IRC=(_rng.standard_normal((_n,2))*np.exp(-6.9*_t/4.6)[:,None]).astype(np.float32); IRC=bp(IRC,lo=120,hi=6000); IRC[:int(0.03*SR)]*=np.linspace(0,1,int(0.03*SR))[:,None]; IRC/=np.sqrt((IRC**2).sum()/2)
+from scipy.signal import fftconvolve
+def cath(x): return np.stack([fftconvolve(x[:,c],IRC[:,c])[:len(x)] for c in range(2)],1).astype(np.float32)
+Lp=loud(ST['strings']); out=np.zeros((n_tot,2),np.float32); rest=np.zeros((n_tot,2),np.float32)
+for k,t in TGT.items():
+    x=ST[k]; L=loud(x)
+    if L<-69: continue
+    x=x*10**((Lp+t-L)/20); y=0.85*x+WETS[k]*wet(x)+(0.28*cath(x) if k in CATH else 0); out+=y; rest+=x
+bb=ST['bass']; act=np.abs(rest).max(1)>1e-3
+bb=bb*(rms(rest[act])*10**(float(os.environ.get('BASS_REL','1.0'))/20)/rms(bb[act])); out+=0.85*bb+0.08*wet(bb)
+out=biquad(out,'low',90,0.5); out=biquad(out,'peak',250,-3,0.8); out=biquad(out,'peak',3000,2.5,0.8); out=biquad(out,'high',6000,3.0)   # clear, not muffled
+e=np.maximum(uniform_filter1d((out**2).mean(1),int(1.5*SR)),1e-12); refl=np.percentile(e[e>1e-9],70)
+out*=uniform_filter1d(np.clip((e/refl)**(-0.05),0.88,1.2),int(2*SR)).astype(np.float32)[:,None]
+t=np.arange(n_tot)/SR; f0,f1=T(FIN),T(END_B); w=t>=f0
+gf=np.ones(n_tot,np.float32); gf[w]=10**(-20*np.clip((t[w]-f0)/(f1-f0+0.6),0,1)**1.3/20); out*=gf[:,None]
+out=out[:int(end_last*SR)]; fo=int(2.5*SR); out[-fo:]*=(np.linspace(1,0,fo)**2)[:,None]
+out*=10**((-20.0-loud(out))/20); sf.write(PFX+'full.wav',out,SR,subtype='FLOAT'); export_mp3(out,sys.argv[1] if len(sys.argv)>1 else PFX+'out.mp3')

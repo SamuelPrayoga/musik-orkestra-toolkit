@@ -1,0 +1,105 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Toolkit Orkestra HKBP</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: one reading column — what is saved, how to restore it, the standard composition, the songs. */
+:root{
+  --bg:#f5f3f7; --surface:#ffffff; --ink:#221d2b; --muted:#625a6e; --line:#ddd6e4; --accent:#6b3f8f; --code:#efe9f4;
+  --display:"Source Serif 4",Georgia,serif; --body:"Source Sans 3","Segoe UI",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15121a;--surface:#1e1a25;--ink:#ece6f2;--muted:#aaa0b6;--line:#332c3d;--accent:#c7a2e6;--code:#262030;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15121a;--surface:#1e1a25;--ink:#ece6f2;--muted:#aaa0b6;--line:#332c3d;--accent:#c7a2e6;--code:#262030;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding-block:32px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-family:var(--display);font-weight:650;font-size:clamp(30px,6vw,44px);line-height:1.1;margin:4px 0 8px;text-wrap:balance}
+h2{font-family:var(--display);font-weight:650;font-size:22px;margin:0 0 8px}
+p{margin:0 0 10px;max-width:66ch}
+section{display:flex;flex-direction:column;gap:6px;min-width:0}
+pre{background:var(--code);border-radius:8px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.5;margin:4px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--code);padding:1px 5px;border-radius:4px}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+.note{color:var(--muted);font-size:14px}
+</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Cadangan · Instrumen HKBP</div>
+    <h1>Toolkit Orkestra HKBP</h1>
+    <p>Semua skrip aransemen, pengaturan volume tiap lagu, referensi suara dan sampel tagading, disimpan sebagai cadangan. Kalau sesi kerja direset, toolkit dipulihkan dari halaman ini.</p>
+    <p class="note">Disimpan 3 Desember 2026, sesudah Boru Sion v10 (komposisi standar).</p>
+  </header>
+
+  <section>
+    <h2>Cara memulihkan</h2>
+    <p>Di sesi baru, minta Claude: “pulihkan toolkit orkestra dari artifak Toolkit Orkestra HKBP”. Claude membaca semua file di halaman ini ke satu folder, lalu menjalankan:</p>
+    <pre>bash SETUP.sh</pre>
+    <p>Skrip itu menyalin kode ke <code>~/work/orch</code>, mengubah referensi MP3 kembali menjadi WAV, memasang fluidsynth dan ffmpeg, lalu mengunduh ulang pustaka sampel gratis dari GitHub: VSCO-2-CE, GeneralUser GS, AVL Drumkits, Salamander Grand Piano, Sonatina (strings), SM Drums (simbal) dan model EDSR untuk foto HD.</p>
+  </section>
+
+  <section>
+    <h2>Komposisi standar (Boru Sion v10)</h2>
+    <ul>
+      <li>Strings orkestra besar: Sonatina + VSCO section, legato, ditambah string pad lembut.</li>
+      <li>Tiup kayu, horn, trumpet lembut, trombone, organ pipa yang stabil, grand piano Salamander untuk akord dan arpeggio.</li>
+      <li>Celesta, glockenspiel, lonceng dan glissando harpa pada posisi yang tepat; lonceng tidak dipakai begitu drum masuk.</li>
+      <li>Sub bass bulat satu oktaf lebih dalam, turun sekitar 3 dB saat kick berbunyi.</li>
+      <li>Drum kit AVL (kick, snare, tom, hi-hat) + simbal SM Drums (crash, ride), bus “band” yang disamakan ke drum Kau Yang Lama Dinantikan.</li>
+      <li>Drum tenang untuk ibadah: hi-hat ⅛ (tanpa ⅟₁₆), cross-stick hanya dengan hi-hat, ride dengan snare, crash pelan hanya di awal refrein, fill sederhana di akhir frasa.</li>
+      <li>Akor akhir 5 ketuk, outro singkat, master −16 LUFS.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Isi cadangan</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Folder</th><th>Isi</th></tr></thead>
+      <tbody>
+        <tr><td><code>scripts/</code></td><td>Mesin render: orchlib, vengine (sampel orkestra), piano_sal, drumkit, smdkit, drumbus, tagading, mix_hjd, post_gain, check_chimes, redrum_b591</td></tr>
+        <tr><td><code>scores/</code></td><td>Transkripsi SATB (score_*.py) dan aransemen tiap lagu (arr_*_head.py, arrange_*.py)</td></tr>
+        <tr><td><code>config/</code></td><td>Volume tiap stem (*_gains.json), penanda bait (*_meta.json), penyetelan organ, templat halaman pratinjau</td></tr>
+        <tr><td><code>refs/</code></td><td>Sampel tagading (125 bpm), drum dan bass referensi dari Kau Yang Lama Dinantikan dan Debatangku v4</td></tr>
+        <tr><td><code>video/</code></td><td>Skrip video lirik, visualisasi musik, thumbnail dan pembersih watermark</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Lagu dan file-nya</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Lagu</th><th>Skrip</th><th>Prefiks</th></tr></thead>
+      <tbody>
+        <tr><td><b>Standar terbaru (Des 2026):</b> BE 192 O Tuhan Jesus Raja · BL 60</td><td>score_ot · arrange_ot · video/render_192</td><td>ot_</td></tr>
+        <tr><td>BE 610 Pasangap ma (Haleluya) · BL 610</td><td>score_ml · arrange_ml · video/render_610</td><td>ml_</td></tr>
+        <tr><td>BE 605 Las ma Roham (Joy to the World), bass oom-pah</td><td>score_jw · arrange_jw · video/render_605</td><td>jw_</td></tr>
+        <tr><td>BE 62 Halalas ni Roha Godang · BL 172</td><td>score_hr · arrange_hr · video/render_062</td><td>hr_</td></tr>
+        <tr><td>BE 52 Hatuaon do · BL 55 (drum akustik)</td><td>score_hd · arrange_hd · drums_hd · video/render_052</td><td>hd_</td></tr>
+        <tr><td>BE 51 Tole, Puji ma Tuhanta · BL 31</td><td>score_tp · arrange_tp · video/render_051</td><td>tp_</td></tr>
+        <tr><td>BE 50 Marende ma Hamu · BL 119</td><td>score_mh · arrange_mh · video/render_050</td><td>mh_</td></tr>
+        <tr><td>Trailer channel (medley + narasi)</td><td>video/trailer_audio · video/trailer_render</td><td>—</td></tr>
+        <tr><td>BE 591 Boru Sion (v10, standar)</td><td>score_b591 · arrange_b591v4 · redrum_b591</td><td>bs_</td></tr>
+        <tr><td>O Tuhan Jesus, Ho Rajangku (iringan gereja: piano, organ, subbass)</td><td>score_t197 · arrange_t197 (render + mix sendiri)</td><td>oj_</td></tr>
+        <tr><td>BE 189 Paruak ma Harbangan i (Advent)</td><td>score_p189 · arrange_p189</td><td>pm_</td></tr>
+        <tr><td>BE 153 Las Situtu Rohangku (Advent, simfoni)</td><td>score_l153 · arrange_l153</td><td>ls_</td></tr>
+        <tr><td>BE 594 Sai Roma Ho Imanuel (orkestra simfoni, Advent)</td><td>score_e594 · arrange_e594</td><td>em_</td></tr>
+        <tr><td>BE 43 Padiri Rohamuna · BL 154 (orkestra + organ)</td><td>score_d154 · arrange_d154</td><td>pr_</td></tr>
+        <tr><td>BE 70 Naung Salpu Taon Na Buruk I · BL 36 (tahun baru)</td><td>score_o30 · arrange_o30</td><td>os_</td></tr>
+        <tr><td>BE 593 Na Hinirim na Sailaon</td><td>score_n593 · arrange_n593</td><td>ns_</td></tr>
+        <tr><td>Hosianna di Anak ni Raja Daud (mangurdot)</td><td>score_h592 · arrange_h592</td><td>hs_</td></tr>
+        <tr><td>BE 590 Advent</td><td>score_a590 · arrange_a590</td><td>av_</td></tr>
+        <tr><td>BE 672 Tung Godang Situtu</td><td>score_tg672 · arrange_tg672</td><td>tg_</td></tr>
+        <tr><td>BE 615 Tarbege Surusuruan (v4)</td><td>arrange_tt2</td><td>tu_</td></tr>
+        <tr><td>BE 52 Debata Baen Donganmi</td><td>score_d52 · arrange_d52</td><td>dk_</td></tr>
+        <tr><td>Hupillit Jesus Donganki</td><td>arrange_hk</td><td>hk_</td></tr>
+        <tr><td>KJ 397, KJ 282, BE 011, lainnya</td><td>score_* · arrange_*</td><td>sesuai file</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Mix ulang tanpa render: <code>python3 mix_hjd.py bs_ hasil.mp3</code>. Ubah volume satu instrumen di <code>bs_gains.json</code>.</p>
+  </section>
+</div>
+
+</body></html>
