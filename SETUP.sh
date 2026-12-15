@@ -34,5 +34,10 @@ for i in range(0,len(p),400): subprocess.run(['git','checkout','HEAD','--']+p[i:
 EOF
   rm -rf .git)
 fi
+if [ ! -d kits/WilkinsonAudio.NakedDrums ]; then                                                               # Naked Drums (Yamaha Recording Custom, CC-BY 4.0): kit drum standar
+  mkdir -p kits; git clone -q --depth 1 --filter=blob:none --no-checkout https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums kits/WilkinsonAudio.NakedDrums
+  (cd kits/WilkinsonAudio.NakedDrums && git config gc.auto 0 && git checkout HEAD -- "Wilkinson Audio/Naked Drums/Data" LICENSE README.md)
+fi
+python3 ndkit.py                                                                                               # unduh hanya sampel yang dipakai (sekitar 1150 berkas, 4-5 menit)
 [ -d video/edsr ] || git clone -q --depth 1 https://github.com/Saafke/EDSR_Tensorflow video/edsr               # photo super-resolution model (HD backgrounds)
 echo "toolkit restored in $W"

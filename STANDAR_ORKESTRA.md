@@ -65,3 +65,37 @@ Untuk lagu baru: salin `score_db.py`/`score_nm.py`, transkripsi SATB, lalu salin
 ## Trailer channel
 - video/trailer_audio.py (medley 6 lagu, crossfade 1,5 s) + video/trailer_render.py (gaya peluncuran acara: latar gelap,
   bingkai & garis emas, narasi realistis tentang notasi Buku Logu, tanpa judul lagu).
+
+---
+# Pembaruan 15 Des 2026 — drum dan volume (berlaku di atas bagian lama)
+
+Acuan: BE 424 / BL 284 "Soara ni Tondi" (`score_st.py` + `arrange_st.py` + `drums_st.py`; Des, 12/8, ketuk besar = 65, 5 bait).
+
+## Kit drum standar: Naked Drums (`scripts/ndkit.py`)
+- Yamaha Recording Custom, pop akustik modern, close-mic + sedikit ruang. Multi-mic, 10 round-robin, sampai 5 velocity layer.
+- Suara dibiarkan natural: tanpa EQ/kompresi per drum, hanya satu EQ ringan di bus (380 Hz -2 dB) dan ruang 0.12.
+- Semua sampel dipotong supaya mulai tepat di ketukan. Sampel SM Drums (hi-hat buka, tom) telat 5-20 ms, jangan dipakai lagi tanpa koreksi.
+- Balans yang disetujui (dB, `GAIN` di `drums_st.py`): K -1, S -0.5, XS -3, T1/T2 -2.5, T3 -2, H -19.5, HO -19, HP -20, R -11.5, RB -13, C1/C2 -8.
+  Level drum di mix: `TGT['drums'] = -0.38`. Hi-hat harus pelan; jangan mendominasi.
+- Lisensi CC BY 4.0: cantumkan "Sampel drum: Naked Drums, Wilkinson Audio (CC BY 4.0)" di deskripsi YouTube.
+
+## Cara main drum
+- Sederhana dan tetap: kick ketuk 1 & 3, snare/cross-stick ketuk 2 & 4. Tanpa ghost note dan tanpa kick sisipan acak.
+- Hi-hat/ride mengalir rata (12 not per birama di 12/8); tidak boleh ada pukulan yang dilompati, hanya berhenti saat fill.
+- Hi-hat + cross-stick di awal bait, ride + snare mulai bagian B. Bait lembut: ride dan snare pelan.
+- Hi-hat buka-tutup hanya di beberapa ujung birama. Ride bergantian badan (R) dan kubah/bell (RB) dengan pola berbeda tiap birama (`BELL`).
+- Fill snare-tom di setiap interlude -> bait, di birama 4, dan pendek di akhir bait; menuju finale paling panjang. Penutup crash + kick.
+- Timpani berhenti saat drum mulai. Sub bass hanya menepi tipis saat kick (jangan sampai terdengar memompa).
+
+## Suara yang tidak disukai
+- Biola solo, violin seksi kecil VSCO, tremolo/spiccato strings, dan English horn sintetis (GM). Violin I/II memakai seksi Sonatina saja.
+
+## Volume master
+- Standar sekarang -12 LUFS, true peak sekitar -1.5 dBTP, limiter halus attack 10 ms / release 300 ms (sudah jadi bawaan `master_std.py`).
+- Jangan ke -10: speaker pecah.
+
+## Urutan render dengan drum
+1. `BASS_REL=5.0 python3 arrange_st.py st_raw.mp3`
+2. `python3 drums_st.py`
+3. `BASS_REL=5.0 REMIX=1 python3 arrange_st.py st_raw.mp3`
+4. `python3 master_std.py st_full.wav "Buku Ende HKBP No. 424 - Soara ni Tondi BL 284.mp3" -12`
