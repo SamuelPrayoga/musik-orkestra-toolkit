@@ -99,3 +99,29 @@ Acuan: BE 424 / BL 284 "Soara ni Tondi" (`score_st.py` + `arrange_st.py` + `drum
 2. `python3 drums_st.py`
 3. `BASS_REL=5.0 REMIX=1 python3 arrange_st.py st_raw.mp3`
 4. `python3 master_std.py st_full.wav "Buku Ende HKBP No. 424 - Soara ni Tondi BL 284.mp3" -12`
+
+---
+# Tambahan 17 Des 2026 — pola drum 3/4 (menambah, tidak mengganti aturan drum 12/8 dan 4/4)
+
+Dipakai hanya untuk lagu 3/4 yang diminta memakai drum. Acuan: BE 9 / BL 110 "Hupuji Holong Ni" (`score_hu.py` + `arrange_hu.py` + `drums_hu.py`; C, 3/4, tempo 86, 6 bait, drum di bait 4-6).
+Kit, `GAIN`, level mix (`TGT['drums'] = -0.38`), dan urutan render sama persis dengan standar 15 Des 2026.
+
+## Pola dasar (hi-hat/ride 1/8, 6 pukulan per birama, aksen 1 .74 .86 .74 .90 .76)
+- Kick ketuk 1 (velocity 106). Tiap birama kedua ada kick ringan di ketuk 2½ (70-80).
+- Snare / cross-stick hanya di ketuk 3 (100 / 92). Bukan pola "oom-pah-pah" di ketuk 2 dan 3.
+
+| Bagian bait | Simbal | Backbeat |
+|---|---|---|
+| Baris 1-2 (melodi pertama) | hi-hat tutup | cross-stick |
+| Baris 3-4 (melodi diulang) | hi-hat tutup, dibuka di 1/8 terakhir tiap birama kedua | snare |
+| Baris 5-8 (bagian kedua sampai akhir) | ride badan + bell, pola bell 4 birama: 1 · 1,3 · 1 · 1,2,3 | snare |
+
+- Level per bait: bait drum pertama .98, bait lebih teduh .93, finale 1.06.
+
+## Fill 3/4 (selalu di nada tahan, istirahat, atau nada angkat; selalu mendarat di ketuk 1)
+- `small` (1 ketuk): nada angkat menuju melodi ulangan dan menuju bagian kedua.
+- `clx` (3 ketuk = satu birama penuh): tepat sebelum nada tertinggi; selesai sebelum nada itu berbunyi.
+- `u2` (2 ketuk): masuk drum pertama kali, ujung bait ke bait berikut, dan sebelum akor penutup.
+- Ujung bait yang ditahan "1 . . ." lalu nada angkat = 5 ketuk: satu birama groove (3) + fill `u2` (2).
+- Crash + kick di ketuk 1 bait dan di nada puncak; akor penutup dua crash + kick.
+- Timpani diam sejak drum masuk. Tempo tidak diregangkan lagi sebelum bait yang memakai drum.

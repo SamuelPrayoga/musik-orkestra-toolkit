@@ -5,6 +5,7 @@ Skrip aransemen orkestra lagu Buku Ende HKBP (partitur angka SATB → MP3 orkest
 - `SETUP.sh` — pulihkan toolkit ke `~/work/orch` dan unduh pustaka sampel gratis (VSCO-2-CE, Sonatina, GeneralUser GS, Salamander, SM Drums, Naked Drums).
 - `STANDAR_ORKESTRA.md` — standar musik & video terkini (lihat bagian "Pembaruan 11 Des 2026" dan "Pembaruan 15 Des 2026" untuk drum dan volume).
 - `scores/` — skor SATB (`score_*.py`) dan aransemen (`arrange_*.py`); template terbaru: `score_ot.py` + `arrange_ot.py`; dengan drum dan 12/8: `score_st.py` + `arrange_st.py` + `drums_st.py`.
+- Drum 3/4: `scores/score_hu.py` + `arrange_hu.py` + `drums_hu.py` (aturan di `STANDAR_ORKESTRA.md`, "Tambahan 17 Des 2026").
 - `scripts/` — engine render (orchlib, vengine, piano, drum kit).
 - `video/` — render video lirik, timing lirik, thumbnail, trailer channel.
 - `config/` — meta waktu per lagu dan template halaman preview.
