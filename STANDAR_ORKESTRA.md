@@ -26,8 +26,7 @@ Untuk lagu baru: salin `score_db.py`/`score_nm.py`, transkripsi SATB, lalu salin
 - Master standar (sejak 8 Des 2026; -10 bikin speaker pecah): `scores/master_std.py full.wav out.mp3 -14` = glue compression + high-pass 28 Hz + limiter, target -14 LUFS, true peak -1.5 dBTP, MP3 256k.
 - Halaman preview per lagu (salin `config/preview_template.html` / halaman terakhir).
 - Video lirik: `video/render_064_karaoke.py` (kartu pembuka 2 s: BE/BL, judul, nada dasar, tempo istilah Italia; satu ayat utuh, baris aktif terang, kata aktif emas; foto digelapkan + blur, kamera pelan, meter stereo emas, fade 2,5 s).
-- Thumbnail: nomor BE/BL + judul saja. Nama file: "Buku Ende HKBP No. X - Judul | BL Y".
-- Deskripsi YouTube: judul, satu kalimat tujuan, ajakan dengar pakai headphone/speaker, "Musik orkestra: Samuel Prayoga Tampubolon / Visual: AI", hashtag. Tanpa timestamp, tanpa kata "kredit".
+- Thumbnail dan deskripsi YouTube: lihat bagian "Thumbnail dan deskripsi YouTube (pembaruan 21 Des 2026)" di akhir berkas (menggantikan aturan lama di baris ini).
 - PDF partitur tidak dikirim kecuali diminta.
 
 ---
@@ -125,3 +124,48 @@ Kit, `GAIN`, level mix (`TGT['drums'] = -0.38`), dan urutan render sama persis d
 - Ujung bait yang ditahan "1 . . ." lalu nada angkat = 5 ketuk: satu birama groove (3) + fill `u2` (2).
 - Crash + kick di ketuk 1 bait dan di nada puncak; akor penutup dua crash + kick.
 - Timpani diam sejak drum masuk. Tempo tidak diregangkan lagi sebelum bait yang memakai drum.
+
+---
+# Thumbnail dan deskripsi YouTube (pembaruan 21 Des 2026)
+Berlaku untuk lagu baru; menggantikan aturan thumbnail/deskripsi lama di bagian "Master dan file".
+
+## Thumbnail (1280x720, `video/thumbs_baru.py`, contoh `video/thumb_684.py`)
+- Gaya BE 44: foto penuh selebar bingkai. Bangunan gereja/menara di satu sisi, judul besar di sisi lain di atas penggelapan halus (gradasi biru-gelap).
+- TIDAK BOLEH ada ruang/panel khusus untuk tulisan. Bila foto kurang lebar, sisi kosong diisi foto yang sama diperbesar + diburamkan (`bg()`).
+- Bila langit foto sangat terang, gradasi dibuat lebar (mulai ~26% lebar, sepanjang ~38%) supaya tidak terlihat seperti panel.
+- Bila menara ada di kanan, judul pindah ke kiri (contoh `video/thumb_54.py`).
+- Pastikan tulisan tidak menyentuh bagian bangunan (geser blok teks ke atas bila perlu, contoh `video/thumb_59.py`).
+- Isi teks, urut dari atas:
+  1. `BUKU ENDE X  ·  BUKU LOGU Y` (emas, Lora 650)
+  2. Judul Batak, besar, 1-2 baris (putih, Lora 700, ukuran otomatis)
+  3. Garis emas pendek
+  4. `Instrumen Orkestra` (italic putih)
+  5. Bila syair/lagu ada pengarangnya (tertulis di partitur): baris kecil `Syair: <nama>  ·  Lagu: <nama>` (putih) lalu `Arr. Samuel Prayoga Tampubolon` (emas)
+- Nama file: `Buku Ende HKBP No. X - Judul BL Y - Thumbnail.jpg`.
+
+## Kartu judul di video
+- Kartu pembuka: BE/BL, judul, nada dasar (Do = ...), birama · tempo istilah Italia.
+- Kartu judul kedua: judul + "Instrumen orkestra"; bila ada pengarang, tambah baris kecil `Syair: ...  ·  Lagu: ...  ·  Arr. Samuel Prayoga Tampubolon`.
+
+## Deskripsi YouTube
+Judul video:
+```
+Buku Ende HKBP No. X - Judul | BL Y | Instrumen Orkestra
+```
+Deskripsi:
+```
+Judul (Buku Ende X · Buku Logu Y), satu kalimat tentang suasana/tujuan aransemen.
+
+Dengarkan dengan headphone atau speaker yang baik supaya detail orkestranya terasa.
+
+Syair: <pengarang>; terjemahan <penerjemah> (<tahun>)      <- bila tertulis di partitur
+Lagu: <komponis>                                           <- bila tertulis di partitur
+Aransemen orkestra: Samuel Prayoga Tampubolon              (tanpa pengarang: "Musik orkestra: Samuel Prayoga Tampubolon")
+Sampel drum: Naked Drums, Wilkinson Audio (CC BY 4.0)      <- hanya bila lagu memakai drum
+Visual: AI
+
+#BukuEnde #HKBP #JudulTanpaSpasi #InstrumenOrkestra #InstrumenHKBP
+```
+- Tanpa timestamp, tanpa kata "kredit". Tambah tagar tema bila cocok (mis. #LaguNatal, judul asli Inggris).
+- Contoh lengkap (BE 684 "Lea Situtu"): syair "Love Lifted Me", James Rowe; terjemahan Pdt. JAU Doloksaribu (2001); lagu Howard E. Smith; drum di bait 2-3.
+
