@@ -169,3 +169,9 @@ Visual: AI
 - Tanpa timestamp, tanpa kata "kredit". Tambah tagar tema bila cocok (mis. #LaguNatal, judul asli Inggris).
 - Contoh lengkap (BE 684 "Lea Situtu"): syair "Love Lifted Me", James Rowe; terjemahan Pdt. JAU Doloksaribu (2001); lagu Howard E. Smith; drum di bait 2-3.
 
+---
+# Nomor Buku Ende dan Buku Logu (21 Des 2026)
+- Mulai **BE 557 dan seterusnya, nomor BL sama dengan nomor BE** (contoh: BE 559 = BL 559, BE 684 = BL 684). Tidak perlu ditanyakan lagi.
+- Di bawah 557 nomor BL berbeda; ambil dari partitur atau tanyakan.
+- Daftar lagu yang sudah dibuat (urut nomor BE): `DAFTAR_LAGU.md` — tambahkan satu baris setiap lagu baru selesai.
+
